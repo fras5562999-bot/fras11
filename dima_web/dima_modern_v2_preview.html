@@ -1,0 +1,341 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DIMA — معاينة</title>
+<style>
+  :root{
+    --bg:#0f1724; /* dark by default */
+    --card:#0b1220;
+    --muted:#9aa4b2;
+    --accent1:#4f46e5;
+    --accent2:#06b6d4;
+    --glass: rgba(255,255,255,0.03);
+    --white: #f8fafc;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;direction:rtl;}
+  body{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071126 0%, #07132b 60%);padding:28px;color:var(--white);-webkit-font-smoothing:antialiased;}
+  .shell{width:980px;max-width:96vw;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:28px;box-shadow:0 10px 40px rgba(2,6,23,0.6);backdrop-filter:blur(6px);position:relative;overflow:hidden;}
+  /* top controls */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;}
+  .left-controls{display:flex;align-items:center;gap:8px;}
+  .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--white);cursor:pointer;font-weight:600;}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(79,70,229,0.12);}
+  .theme-toggle{display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:white;cursor:pointer;font-weight:700;}
+  /* logo / title */
+  .logo{display:flex;align-items:center;flex-direction:column;}
+  .logo .word{font-size:72px;letter-spacing:6px;font-weight:800;margin:0;line-height:0.9;background:linear-gradient(90deg,#60a5fa,#7c3aed,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;animation:logoFloat 4s ease-in-out infinite;}
+  .logo .sub{margin-top:6px;color:var(--muted);font-size:13px;}
+  @keyframes logoFloat{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+  /* search */
+  .center{display:flex;flex-direction:column;align-items:center;gap:18px;}
+  .search-wrap{display:flex;align-items:center;gap:10px;width:720px;max-width:92%;}
+  .search{flex:1;display:flex;align-items:center;background:rgba(255,255,255,0.03);padding:12px 14px;border-radius:999px;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.02);transition:box-shadow .2s, transform .15s;}
+  .search:focus-within{box-shadow:0 10px 30px rgba(3,7,18,0.6);transform:translateY(-3px);}
+  .search input{flex:1;background:transparent;border:0;outline:0;color:var(--white);font-size:18px;padding:6px 10px;}
+  .icon-btn{width:44px;height:44px;border-radius:999px;border:0;background:linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02));display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 24px rgba(2,6,23,0.6);}
+  .icon-btn:hover{transform:translateY(-4px);}
+  /* mic like Google: circular colored btn with mic svg */
+  .mic-btn{width:48px;height:48px;border-radius:999px;background:white;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 30px rgba(79,70,229,0.18);}
+  .mic-btn svg{width:20px;height:20px;fill:#1f2937;}
+  .search .search-right{display:flex;align-items:center;gap:10px;}
+  .search-go{padding:10px 14px;border-radius:999px;background:linear-gradient(90deg,#0ea5a9,#7c3aed);border:none;color:white;font-weight:700;cursor:pointer;}
+  /* apps area */
+  .apps{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;margin-top:10px;padding:6px 0;align-items:center;}
+  .app{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border-radius:14px;cursor:pointer;transition:transform .18s, box-shadow .18s, background .18s;user-select:none;}
+  .app:hover{transform:translateY(-6px);}
+  .app .ico{width:64px;height:64px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));box-shadow:0 8px 24px rgba(2,6,23,0.6);overflow:hidden;}
+  .app img{width:44px;height:44px;border-radius:10px;object-fit:cover;}
+  .app .title{font-size:12px;color:var(--muted);text-align:center;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .app .controls{display:flex;gap:6px;opacity:0;transition:opacity .15s; margin-top:6px;}
+  .app:hover .controls{opacity:1;}
+  .small-btn{padding:6px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;}
+  .add-app{display:flex;align-items:center;justify-content:center;border-radius:16px;padding:10px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px dashed rgba(255,255,255,0.03);cursor:pointer;transition:transform .12s;}
+  .add-app:hover{transform:scale(1.03);box-shadow:0 12px 36px rgba(79,70,229,0.08);}
+  /* chat area */
+  .chat-panel{display:flex;gap:12px;margin-top:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;}
+  .messages{flex:1;max-height:220px;overflow:auto;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));}
+  .msg{margin:8px 0;padding:8px 10px;border-radius:10px;max-width:80%;word-wrap:break-word;}
+  .msg.user{margin-left:auto;background:linear-gradient(90deg,#111827, #0b1220);border:1px solid rgba(255,255,255,0.02);}
+  .msg.bot{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02);}
+  .chat-controls{width:320px;max-width:30%;display:flex;flex-direction:column;gap:8px;}
+  .chat-controls input, .chat-controls textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--white);outline:none;}
+  .chat-controls button{padding:10px;border-radius:8px;border:0;background:linear-gradient(90deg,#06b6d4,#7c3aed);color:white;cursor:pointer;font-weight:700;}
+  /* mobile adjustments */
+  @media (max-width:840px){
+    .apps{grid-template-columns:repeat(6,1fr);}
+    .search-wrap{width:92%;}
+    .chat-panel{flex-direction:column;}
+    .chat-controls{width:100%;max-width:100%;}
+  }
+  /* light theme overrides */
+  body.light{--bg:#f7fafc;--card:#ffffff;--muted:#475569;--accent1:#2563eb;--accent2:#06b6d4;--glass:rgba(0,0,0,0.03);--white:#0b1220;background:linear-gradient(180deg,#ffffff,#eef2ff);color:var(--white);}
+  body.light .logo .word{background:linear-gradient(90deg,#2563eb,#7c3aed,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  body.light .mic-btn svg{fill:#0b1220;}
+  /* drag placeholder */
+  .dragging{opacity:0.4;transform:scale(0.98);}
+</style>
+</head>
+<body class="dark">
+  <div class="shell" role="application" aria-label="معاينة متصفح DIMA">
+    <div class="topbar">
+      <div class="left-controls">
+        <button class="btn" id="openSettings">الإعدادات</button>
+        <button class="btn" id="resetBtn">إعادة ضبط</button>
+      </div>
+      <div class="logo" aria-hidden="true">
+        <div class="word" id="logoWord">DIMA</div>
+        <div class="sub">متصفح احترافي عصري - معاينة</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="theme-toggle" id="themeToggle">وضع نهاري</button>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="search-wrap" role="search" aria-label="بحث ويب">
+        <div class="search" id="searchBox">
+          <input id="searchInput" placeholder="ابحث في الويب أو قل شيئاً" aria-label="حقل البحث" />
+          <div class="search-right">
+            <button class="icon-btn mic-btn" id="micSearchBtn" title="البحث بالصوت">
+              <!-- mic SVG -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"></path>
+                <path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21a1 1 0 1 0 2 0v-3.08A7 7 0 0 0 19 11z" opacity=".6"></path>
+              </svg>
+            </button>
+            <button class="search-go" id="searchGo">بحث</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="apps" id="appsGrid" aria-label="تطبيقات سريعة">
+        <!-- apps inserted by JS -->
+      </div>
+
+      <div style="display:flex;gap:12px;width:92%;max-width:920px;justify-content:center;">
+        <div class="chat-panel">
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="msg bot">مرحباً. هذه دردشة تجريبية. يمكنك ربط خادم LLM عبر الإعدادات.</div>
+          </div>
+          <div class="chat-controls">
+            <textarea id="chatInput" rows="4" placeholder="اكتب رسالة للدردشة..."></textarea>
+            <div style="display:flex;gap:8px;">
+              <button id="micChat" class="btn">🎤 صوت</button>
+              <button id="sendChat">إرسال</button>
+              <button id="clearChat" class="btn">مسح</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input id="apiEndpoint" placeholder="Endpoint HTTP POST (اختياري)" />
+              <input id="apiKey" placeholder="مفتاح API (اختياري)" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // Initial apps
+  const defaultApps = [
+    {title:'Gmail', url:'https://mail.google.com', img:'https://www.google.com/gmail/about/static/images/logo-gmail.png'},
+    {title:'YouTube', url:'https://youtube.com', img:'https://www.youtube.com/s/desktop/fe1e3ff2/img/favicon_144x144.png'},
+    {title:'Drive', url:'https://drive.google.com', img:'https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png'},
+    {title:'Maps', url:'https://maps.google.com', img:'https://maps.gstatic.com/favicon3.ico'},
+    {title:'News', url:'https://news.google.com', img:'https://news.google.com/favicon.ico'},
+    {title:'Translate', url:'https://translate.google.com', img:'https://translate.google.com/favicon.ico'},
+  ];
+
+  const STORAGE_APPS = 'dima_v2_apps';
+  const STORAGE_THEME = 'dima_v2_theme';
+  const STORAGE_CHAT = 'dima_v2_chat';
+
+  let apps = JSON.parse(localStorage.getItem(STORAGE_APPS) || 'null') || defaultApps.slice();
+  let theme = localStorage.getItem(STORAGE_THEME) || 'dark';
+  document.body.className = theme === 'light' ? 'light' : 'dark';
+  document.getElementById('themeToggle').textContent = theme === 'light' ? 'وضع ليلي' : 'وضع نهاري';
+
+  // Render apps
+  const appsGrid = document.getElementById('appsGrid');
+  function renderApps(){
+    appsGrid.innerHTML = '';
+    apps.forEach((a, i) => {
+      const el = document.createElement('div');
+      el.className = 'app';
+      el.setAttribute('draggable','true');
+      el.dataset.index = i;
+      el.innerHTML = `
+        <div class="ico"><img src="${a.img}" alt="${escapeHtml(a.title)}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=64 height=64><rect width=100% height=100% fill=%23ddd/></svg>'" /></div>
+        <div class="title">${escapeHtml(a.title)}</div>
+        <div class="controls">
+          <button class="small-btn open-btn">فتح</button>
+          <button class="small-btn edit-btn">تعديل</button>
+          <button class="small-btn del-btn">حذف</button>
+        </div>`;
+      appsGrid.appendChild(el);
+
+      el.querySelector('.open-btn').onclick = ()=> window.open(a.url,'_blank');
+      el.querySelector('.edit-btn').onclick = ()=> editApp(i);
+      el.querySelector('.del-btn').onclick = ()=> { if(confirm('حذف التطبيق؟')){ apps.splice(i,1); saveApps(); renderApps(); } };
+
+      // Drag events
+      el.addEventListener('dragstart', (e)=>{ el.classList.add('dragging'); e.dataTransfer.setData('text/plain', i); });
+      el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+      el.addEventListener('dragover', (e)=> { e.preventDefault(); });
+      el.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        const from = +e.dataTransfer.getData('text/plain');
+        const to = +el.dataset.index;
+        if(from===to) return;
+        const item = apps.splice(from,1)[0];
+        apps.splice(to,0,item);
+        saveApps(); renderApps();
+      });
+    });
+    // append add button
+    const add = document.createElement('div');
+    add.className = 'add-app';
+    add.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;"><div style="font-size:22px">＋</div><div style="font-size:12px;color:var(--muted)">إضافة</div></div>`;
+    add.onclick = addApp;
+    appsGrid.appendChild(add);
+  }
+
+  function addApp(){
+    const title = prompt('اسم التطبيق (مثال: Twitter)');
+    if(!title) return;
+    const url = prompt('رابط التطبيق (مثال: https://twitter.com)');
+    if(!url) return;
+    const img = prompt('رابط الأيقونة (صورة) أو اترك فارغاً لاستخدام أيقونة افتراضية', '');
+    apps.push({title, url, img: img || 'https://via.placeholder.com/128'});
+    saveApps(); renderApps();
+  }
+
+  function editApp(i){
+    const a = apps[i];
+    const title = prompt('اسم التطبيق', a.title) || a.title;
+    const url = prompt('رابط التطبيق', a.url) || a.url;
+    const img = prompt('رابط الأيقونة', a.img) || a.img;
+    apps[i] = {title, url, img};
+    saveApps(); renderApps();
+  }
+
+  function saveApps(){ localStorage.setItem(STORAGE_APPS, JSON.stringify(apps)); }
+
+  renderApps();
+
+  // Search actions
+  const searchInput = document.getElementById('searchInput');
+  const searchGo = document.getElementById('searchGo');
+  searchGo.onclick = ()=> doSearch(searchInput.value);
+  searchInput.addEventListener('keydown', (e)=> { if(e.key === 'Enter') doSearch(searchInput.value); });
+
+  function doSearch(q){
+    if(!q) return;
+    const url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    window.open(url, '_blank');
+  }
+
+  // Microphone - shared recognition for both search and chat
+  let recognition = null;
+  try{
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(SR) {
+      recognition = new SR();
+      recognition.lang = 'ar-IQ';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+    }
+  } catch(e){ recognition = null; }
+
+  const micSearchBtn = document.getElementById('micSearchBtn');
+  micSearchBtn.onclick = ()=> {
+    if(!recognition){ alert('متصفحك لا يدعم التعرف الصوتي. استخدم Chrome أو Edge.'); return; }
+    micSearchBtn.disabled = true; micSearchBtn.style.opacity = '0.6'; 
+    recognition.onresult = (e)=> { searchInput.value = e.results[0][0].transcript; };
+    recognition.onend = ()=> { micSearchBtn.disabled = false; micSearchBtn.style.opacity = '1'; };
+    recognition.start();
+  };
+
+  // Chat - simple local echo or push to endpoint if provided
+  const messages = document.getElementById('messages');
+  const chatInput = document.getElementById('chatInput');
+  const sendChatBtn = document.getElementById('sendChat');
+  const micChatBtn = document.getElementById('micChat');
+  const apiEndpoint = document.getElementById('apiEndpoint');
+  const apiKey = document.getElementById('apiKey');
+  const clearChatBtn = document.getElementById('clearChat');
+
+  function appendMessage(text, cls='bot'){
+    const d = document.createElement('div');
+    d.className = 'msg ' + (cls==='user' ? 'user' : 'bot');
+    d.innerHTML = text;
+    messages.appendChild(d);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  sendChatBtn.onclick = async ()=> {
+    const t = chatInput.value.trim();
+    if(!t) return;
+    appendMessage(escapeHtml(t), 'user');
+    chatInput.value = '';
+    // if endpoint provided try fetch
+    if(apiEndpoint.value.trim()){
+      try{
+        const res = await fetch(apiEndpoint.value, {
+          method:'POST', headers: {'Content-Type':'application/json', ...(apiKey.value?{'Authorization':apiKey.value}:{})},
+          body: JSON.stringify({messages:[{role:'user',content:t}] })
+        });
+        const data = await res.json();
+        // try common reply locations
+        const reply = (data.reply || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || JSON.stringify(data));
+        appendMessage(escapeHtml(String(reply)));
+      } catch(err){
+        appendMessage('فشل الاتصال بالخادم. الرد محلي: ' + escapeHtml(t));
+      }
+    } else {
+      // local echo response (demo)
+      setTimeout(()=> appendMessage('استجابة تجريبية: ' + escapeHtml(t)), 420);
+    }
+  };
+
+  micChatBtn.onclick = ()=> {
+    if(!recognition){ alert('متصفحك لا يدعم التعرف الصوتي. افتح Chrome/Edge.'); return; }
+    micChatBtn.disabled = true; micChatBtn.style.opacity = '0.6';
+    recognition.onresult = (e)=> { chatInput.value = e.results[0][0].transcript; };
+    recognition.onend = ()=> { micChatBtn.disabled = false; micChatBtn.style.opacity = '1'; };
+    recognition.start();
+  };
+
+  clearChatBtn.onclick = ()=> { if(confirm('مسح سجل الدردشة؟')){ messages.innerHTML=''; } };
+
+  // theme toggle and reset
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.onclick = ()=> {
+    const isLight = document.body.classList.toggle('light');
+    document.body.classList.toggle('dark', !isLight);
+    themeToggle.textContent = isLight ? 'وضع ليلي' : 'وضع نهاري';
+    localStorage.setItem(STORAGE_THEME, isLight ? 'light' : 'dark');
+  };
+
+  document.getElementById('resetBtn').onclick = ()=> {
+    if(!confirm('إعادة ضبط إلى الإعدادات الافتراضية؟')) return;
+    localStorage.removeItem(STORAGE_APPS);
+    localStorage.removeItem(STORAGE_CHAT);
+    localStorage.removeItem(STORAGE_THEME);
+    location.reload();
+  };
+
+  document.getElementById('openSettings').onclick = ()=> {
+    alert('الإعدادات: يمكن ربط Endpoint للدردشة في الحقل المخصص داخل لوحة الدردشة. يمكنك إضافة أو تعديل التطبيقات عبر زر إضافة أو أيقونات التحرير.');
+  };
+
+  // helper
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  // save before unload
+  window.addEventListener('beforeunload', ()=> saveApps());
+</script>
+</body>
+</html>
